@@ -84,11 +84,11 @@ export default function ReviewPage() {
   }
 
   if (!ready || !shipping) {
-    return <main className="flex min-h-screen items-center justify-center text-slate-300">Loading…</main>
+    return <main className="flex min-h-screen items-center justify-center text-[#435A7E]">Loading…</main>
   }
 
   return (
-    <main className="min-h-screen px-4 py-8" style={{ background: '#0c1118' }}>
+    <main className="min-h-screen px-4 py-8" style={{ background: '#F4F7FA' }}>
       <div className="mx-auto max-w-xl">
         <NorthstarLogo size={48} showWordmark className="mb-6" />
         <div className="rounded-2xl bg-white p-6 shadow-xl">
@@ -103,7 +103,7 @@ export default function ReviewPage() {
                   {line.name}
                   {line.size ? ` (${line.size})` : ''} × {line.qty}
                 </span>
-                <span className="font-semibold text-[#D97E41]">
+                <span className="font-semibold text-[#D97437]">
                   {formatStars(line.unitStars * line.qty)}
                 </span>
               </li>
@@ -111,7 +111,7 @@ export default function ReviewPage() {
           </ul>
           <div className="mb-4 flex justify-between border-t pt-3 font-display text-lg font-bold text-slate-900">
             <span>Total</span>
-            <span className="text-[#D97E41]">{formatStars(cartStarTotal(cart))}</span>
+            <span className="text-[#D97437]">{formatStars(cartStarTotal(cart))}</span>
           </div>
 
           <h2 className="mb-2 font-semibold text-slate-800">Ship to</h2>
@@ -141,7 +141,7 @@ export default function ReviewPage() {
               disabled={submitting}
               onClick={submitOrder}
               className="flex-1 rounded-lg py-3 font-semibold text-white disabled:opacity-50"
-              style={{ background: '#D97E41' }}
+              style={{ background: '#D97437' }}
             >
               {submitting ? 'Placing…' : 'Place order'}
             </button>

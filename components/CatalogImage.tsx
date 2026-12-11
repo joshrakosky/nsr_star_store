@@ -18,10 +18,10 @@ export default function CatalogImage({
   if (showPlaceholder) {
     return (
       <div
-        className={`flex items-center justify-center bg-slate-100 text-nsr-slate ${className}`}
+        className={`flex items-center justify-center bg-[#E8EEF4] text-[#435A7E] ${className}`}
         aria-label={alt}
       >
-        <span className="font-display text-2xl font-bold text-[#D97E41]">N</span>
+        <span className="font-display text-2xl font-bold text-[#D97437]">N</span>
       </div>
     )
   }

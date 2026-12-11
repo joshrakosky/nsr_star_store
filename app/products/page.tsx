@@ -146,30 +146,30 @@ export default function ProductsPage() {
 
   if (!ready) {
     return (
-      <main className="flex min-h-screen items-center justify-center text-slate-300">
+      <main className="flex min-h-screen items-center justify-center text-[#435A7E]">
         Loading…
       </main>
     )
   }
 
   return (
-    <main className="min-h-screen" style={{ background: '#0c1118' }}>
-      <header className="sticky top-0 z-20 border-b border-white/10 bg-[#0c1118]/95 backdrop-blur">
+    <main className="min-h-screen" style={{ background: '#F4F7FA' }}>
+      <header className="sticky top-0 z-20 border-b border-[#A5BDD1]/40 bg-white/95 backdrop-blur">
         <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-3">
           <div className="justify-self-start">
             <NorthstarLogo size={44} showWordmark />
           </div>
-          <h1 className="justify-self-center text-center font-display text-lg font-bold text-white sm:text-2xl">
+          <h1 className="justify-self-center text-center font-display text-lg font-bold text-[#435A7E] sm:text-2xl">
             {displayName ? `Welcome, ${displayName}` : 'Welcome'}
           </h1>
-          <div className="flex items-center justify-end gap-3 text-sm text-slate-200">
-            <span className="rounded-full bg-[#D97E41]/20 px-3 py-1 font-semibold text-[#D97E41]">
+          <div className="flex items-center justify-end gap-3 text-sm text-[#435A7E]">
+            <span className="rounded-full bg-[#D97437]/15 px-3 py-1 font-semibold text-[#D97437]">
               {remaining} left
             </span>
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="rounded-lg bg-[#4A5D79] px-3 py-2 font-semibold text-white"
+              className="rounded-lg bg-[#435A7E] px-3 py-2 font-semibold text-white"
             >
               Cart ({cartItemCount(cart)})
             </button>
@@ -213,7 +213,7 @@ export default function ProductsPage() {
                 </option>
               ))}
             </select>
-            <label className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-sm text-white">
+            <label className="flex items-center gap-2 rounded-lg border border-[#A5BDD1] bg-white px-3 py-2 text-sm text-[#435A7E]">
               <input
                 type="checkbox"
                 checked={affordableOnly}
@@ -224,7 +224,7 @@ export default function ProductsPage() {
           </div>
         </div>
 
-        {loadError && <p className="mb-4 text-red-400">{loadError}</p>}
+        {loadError && <p className="mb-4 text-red-600">{loadError}</p>}
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
           {visible.map((p) => {
@@ -241,7 +241,7 @@ export default function ProductsPage() {
                 <div className="p-3">
                   <div className="text-xs uppercase tracking-wide text-slate-500">{p.category}</div>
                   <div className="font-display font-semibold text-slate-900 line-clamp-2">{p.name}</div>
-                  <div className="mt-1 text-sm font-semibold text-[#D97E41]">{formatStars(p.star_cost)}</div>
+                  <div className="mt-1 text-sm font-semibold text-[#D97437]">{formatStars(p.star_cost)}</div>
                   {p.gender && <div className="text-xs text-slate-500">{p.gender}</div>}
                 </div>
               </button>
@@ -250,7 +250,7 @@ export default function ProductsPage() {
         </div>
 
         {visible.length === 0 && (
-          <p className="mt-10 text-center text-slate-400">
+          <p className="mt-10 text-center text-[#435A7E]/80">
             No products match. Try another category or turn off “Affordable only”.
           </p>
         )}
@@ -302,7 +302,7 @@ export default function ProductsPage() {
                 type="button"
                 onClick={addToCart}
                 className="flex-1 rounded-lg py-2 font-semibold text-white"
-                style={{ background: '#D97E41' }}
+                style={{ background: '#D97437' }}
               >
                 Add to cart
               </button>
@@ -346,7 +346,7 @@ export default function ProductsPage() {
                         onChange={(e) => updateQty(key, Math.max(0, Number(e.target.value) || 0))}
                         className="w-20 rounded border border-slate-300 px-2 py-1"
                       />
-                      <span className="text-sm font-semibold text-[#D97E41]">
+                      <span className="text-sm font-semibold text-[#D97437]">
                         {formatStars(line.unitStars * line.qty)}
                       </span>
                     </div>
@@ -364,7 +364,7 @@ export default function ProductsPage() {
                 disabled={cart.length === 0}
                 onClick={() => router.push('/shipping')}
                 className="w-full rounded-lg py-3 font-semibold text-white disabled:opacity-40"
-                style={{ background: '#4A5D79' }}
+                style={{ background: '#435A7E' }}
               >
                 Continue to shipping
               </button>

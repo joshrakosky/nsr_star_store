@@ -1,25 +1,29 @@
-/* Northstar Recycling — slate + burnt orange on dark surfaces. */
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Source+Sans+3:wght@400;600&display=swap');
+/* Northstar Recycling — aligned to northstarrecycling.com */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 :root {
-  --background: #0c1118;
-  --foreground: #f4f6f8;
-  --nsr-slate: #4a5d79;
-  --nsr-slate-deep: #2f3d52;
-  --nsr-orange: #d97e41;
-  --nsr-orange-hover: #c46d34;
-  --nsr-surface: #141b24;
-  --nsr-card: #ffffff;
-  --font-display: 'Outfit', 'Segoe UI', sans-serif;
-  --font-body: 'Source Sans 3', 'Segoe UI', sans-serif;
+  /* Site navy (headings / outlines) + orange CTAs from live site */
+  --background: #f4f7fa;
+  --foreground: #1a2332;
+  --nsr-navy: #435a7e;
+  --nsr-navy-deep: #2f4059;
+  --nsr-orange: #d97437;
+  --nsr-orange-hover: #c4652e;
+  --nsr-soft-blue: #a5bdd1;
+  --nsr-mist: #e8eef4;
+  --nsr-surface: #ffffff;
+  --font-display: 'Poppins', system-ui, sans-serif;
+  --font-body: 'Poppins', system-ui, sans-serif;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-nsr-slate: var(--nsr-slate);
+  --color-nsr-navy: var(--nsr-navy);
   --color-nsr-orange: var(--nsr-orange);
+  --color-nsr-soft-blue: var(--nsr-soft-blue);
+  --color-nsr-mist: var(--nsr-mist);
   --font-sans: var(--font-body);
 }
 
@@ -33,8 +37,13 @@ h1, h2, h3, .font-display {
   font-family: var(--font-display);
 }
 
-/* Form controls on white cards stay readable (body text is light). */
-input, select, textarea, button {
+/* Headings get navy; keep .font-display usable on white-text buttons. */
+h1, h2, h3 {
+  color: var(--nsr-navy);
+}
+
+/* Form fields only — do not force dark text on primary buttons (Cart, Enter store, etc.). */
+input, select, textarea {
   color: #111827;
 }
 

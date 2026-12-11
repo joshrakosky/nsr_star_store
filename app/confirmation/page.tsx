@@ -25,18 +25,18 @@ export default function ConfirmationPage() {
   }, [ready, router])
 
   if (!ready || !orderNumber) {
-    return <main className="flex min-h-screen items-center justify-center text-slate-300">Loading…</main>
+    return <main className="flex min-h-screen items-center justify-center text-[#435A7E]">Loading…</main>
   }
 
   return (
-    <main className="min-h-screen px-4 py-8" style={{ background: '#0c1118' }}>
+    <main className="min-h-screen px-4 py-8" style={{ background: '#F4F7FA' }}>
       <div className="mx-auto max-w-lg text-center">
         <NorthstarLogo size={64} className="mb-8" />
         <div className="rounded-2xl bg-white p-8 shadow-xl">
           <h1 className="font-display text-2xl font-bold text-slate-900">Order placed</h1>
           <p className="mt-2 text-slate-600">
             Your order number is{' '}
-            <span className="font-semibold text-[#4A5D79]">{orderNumber}</span>
+            <span className="font-semibold text-[#435A7E]">{orderNumber}</span>
           </p>
           {balance != null && (
             <p className="mt-2 text-sm text-slate-500">
@@ -47,7 +47,7 @@ export default function ConfirmationPage() {
             type="button"
             onClick={() => router.push('/products')}
             className="mt-6 w-full rounded-lg py-3 font-semibold text-white"
-            style={{ background: '#D97E41' }}
+            style={{ background: '#D97437' }}
           >
             Keep shopping
           </button>

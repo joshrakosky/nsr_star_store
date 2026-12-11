@@ -5,7 +5,7 @@ import { clearFullSession } from '@/lib/session'
 
 /**
  * Official Northstar Recycling horizontal logo (static image).
- * Clicking returns to the login screen and clears the shopper session.
+ * Color mark matches the public site; click returns to login.
  */
 export default function NorthstarLogo({
   size = 48,
@@ -13,9 +13,7 @@ export default function NorthstarLogo({
 }: {
   /** Logo height in px; width scales with the asset aspect ratio. */
   size?: number
-  /** Kept for call-site compatibility; logo file already includes wordmark. */
   showWordmark?: boolean
-  /** Kept for call-site compatibility; animation removed. */
   spin?: boolean
   className?: string
 }) {
@@ -28,7 +26,7 @@ export default function NorthstarLogo({
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/images/nsr-logo-full.png"
+        src="/images/nsr-logo-color.png"
         alt="Northstar Recycling"
         height={size}
         className="h-auto w-auto object-contain"

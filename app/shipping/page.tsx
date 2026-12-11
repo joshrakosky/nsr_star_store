@@ -65,11 +65,11 @@ export default function ShippingPage() {
   }
 
   if (!ready) {
-    return <main className="flex min-h-screen items-center justify-center text-slate-300">Loading…</main>
+    return <main className="flex min-h-screen items-center justify-center text-[#435A7E]">Loading…</main>
   }
 
   return (
-    <main className="min-h-screen px-4 py-8" style={{ background: '#0c1118' }}>
+    <main className="min-h-screen px-4 py-8" style={{ background: '#F4F7FA' }}>
       <div className="mx-auto max-w-xl">
         <NorthstarLogo size={48} showWordmark className="mb-6" />
         <div className="rounded-2xl bg-white p-6 shadow-xl">
@@ -190,7 +190,7 @@ export default function ShippingPage() {
               <button
                 type="submit"
                 className="flex-1 rounded-lg py-3 font-semibold text-white"
-                style={{ background: '#D97E41' }}
+                style={{ background: '#D97437' }}
               >
                 Review order
               </button>

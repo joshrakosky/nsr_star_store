@@ -190,33 +190,33 @@ export default function AdminPage() {
   }
 
   if (!authed) {
-    return <main className="flex min-h-screen items-center justify-center text-slate-300">Loading…</main>
+    return <main className="flex min-h-screen items-center justify-center text-[#435A7E]">Loading…</main>
   }
 
   return (
-    <main className="min-h-screen" style={{ background: '#0c1118' }}>
-      <header className="border-b border-white/10 px-4 py-3">
+    <main className="min-h-screen" style={{ background: '#F4F7FA' }}>
+      <header className="border-b border-[#A5BDD1]/40 bg-white px-4 py-3">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <NorthstarLogo size={40} showWordmark />
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => setTab('orders')}
-              className={`rounded-lg px-3 py-2 text-sm font-semibold ${tab === 'orders' ? 'bg-[#D97E41] text-white' : 'bg-white/10 text-white'}`}
+              className={`rounded-lg px-3 py-2 text-sm font-semibold ${tab === 'orders' ? 'bg-[#D97437] text-white' : 'bg-[#E8EEF4] text-[#435A7E]'}`}
             >
               Orders
             </button>
             <button
               type="button"
               onClick={() => setTab('users')}
-              className={`rounded-lg px-3 py-2 text-sm font-semibold ${tab === 'users' ? 'bg-[#D97E41] text-white' : 'bg-white/10 text-white'}`}
+              className={`rounded-lg px-3 py-2 text-sm font-semibold ${tab === 'users' ? 'bg-[#D97437] text-white' : 'bg-[#E8EEF4] text-[#435A7E]'}`}
             >
               Users
             </button>
             <button
               type="button"
               onClick={exportExcel}
-              className="rounded-lg bg-[#4A5D79] px-3 py-2 text-sm font-semibold text-white"
+              className="rounded-lg bg-[#435A7E] px-3 py-2 text-sm font-semibold text-white"
             >
               Export Excel
             </button>
@@ -226,7 +226,7 @@ export default function AdminPage() {
                 setAdminSession(false)
                 router.push('/')
               }}
-              className="rounded-lg border border-white/30 px-3 py-2 text-sm text-white"
+              className="rounded-lg border border-[#435A7E]/40 px-3 py-2 text-sm text-[#435A7E]"
             >
               Sign out
             </button>
@@ -236,9 +236,9 @@ export default function AdminPage() {
 
       <div className="mx-auto max-w-6xl px-4 py-6">
         {message && (
-          <p className="mb-4 rounded-lg bg-white/10 px-3 py-2 text-sm text-white">{message}</p>
+          <p className="mb-4 rounded-lg bg-[#E8EEF4] px-3 py-2 text-sm text-[#435A7E]">{message}</p>
         )}
-        {busy && <p className="mb-2 text-sm text-slate-400">Working…</p>}
+        {busy && <p className="mb-2 text-sm text-[#435A7E]/70">Working…</p>}
 
         {tab === 'orders' && (
           <>
@@ -264,7 +264,7 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={load}
-                className="rounded-lg bg-white/10 px-3 py-2 text-sm text-white"
+                className="rounded-lg bg-[#E8EEF4] px-3 py-2 text-sm text-[#435A7E]"
               >
                 Refresh
               </button>
@@ -307,7 +307,7 @@ export default function AdminPage() {
                       <td className="px-3 py-2">
                         <button
                           type="button"
-                          className="text-[#4A5D79] underline"
+                          className="text-[#435A7E] underline"
                           onClick={() => setViewOrder(o)}
                         >
                           Lines
@@ -363,7 +363,7 @@ export default function AdminPage() {
                   onClick={saveUser}
                   disabled={!editEmail}
                   className="w-full rounded-lg py-3 font-semibold text-white disabled:opacity-40"
-                  style={{ background: '#D97E41' }}
+                  style={{ background: '#D97437' }}
                 >
                   Save user
                 </button>
@@ -390,7 +390,7 @@ export default function AdminPage() {
                       <td className="px-3 py-2 font-semibold">{u.star_balance}</td>
                       <td className="px-3 py-2">{u.active ? 'Y' : 'N'}</td>
                       <td className="px-3 py-2 space-x-2 whitespace-nowrap">
-                        <button type="button" className="text-[#4A5D79] underline" onClick={() => fillUser(u)}>
+                        <button type="button" className="text-[#435A7E] underline" onClick={() => fillUser(u)}>
                           Edit
                         </button>
                         {u.active && (
