@@ -235,9 +235,15 @@ export default function ProductsPage() {
                 type="button"
                 onClick={() => openProduct(p)}
                 disabled={unaffordable && affordableOnly}
-                className="overflow-hidden rounded-xl bg-white text-left shadow transition hover:shadow-lg disabled:opacity-50"
+                className="group overflow-hidden rounded-xl bg-white text-left shadow transition disabled:opacity-50"
               >
-                <CatalogImage src={p.image_url} alt={p.name} className="aspect-square w-full object-cover" />
+                <div className="aspect-square overflow-hidden">
+                  <CatalogImage
+                    src={p.image_url}
+                    alt={p.name}
+                    className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+                  />
+                </div>
                 <div className="p-3">
                   <div className="text-xs uppercase tracking-wide text-slate-500">{p.category}</div>
                   <div className="font-display font-semibold text-slate-900 line-clamp-2">{p.name}</div>
