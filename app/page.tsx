@@ -3,7 +3,7 @@
 import { FormEvent, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import NorthstarLogo from '@/components/NorthstarLogo'
-import { setAdminSession, setCachedStarBalance, setUserEmail } from '@/lib/session'
+import { setAdminSession, setCachedStarBalance, setUserEmail, setUserName } from '@/lib/session'
 import { normalizeEmail } from '@/lib/users'
 
 const ADMIN_GATE = 'admin'
@@ -41,6 +41,7 @@ export default function HomePage() {
         return
       }
       setUserEmail(data.email)
+      setUserName(data.name)
       setCachedStarBalance(Number(data.star_balance) || 0)
       setAdminSession(false)
       // Hard navigation so sessionStorage is definitely set before products gate runs.

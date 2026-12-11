@@ -4,6 +4,7 @@
 import type { CartLine, ShippingInfo } from '@/types'
 
 const EMAIL_KEY = 'userEmail'
+const NAME_KEY = 'userName'
 const CART_KEY = 'cart'
 const SHIPPING_KEY = 'shipping'
 const ORDER_KEY = 'orderNumber'
@@ -18,6 +19,21 @@ export function getUserEmail(): string | null {
 
 export function setUserEmail(email: string): void {
   sessionStorage.setItem(EMAIL_KEY, email.trim().toLowerCase())
+}
+
+/** Display name for the welcome header (email stays for orders/admin). */
+export function getUserName(): string | null {
+  if (typeof window === 'undefined') return null
+  const name = sessionStorage.getItem(NAME_KEY)
+  return name && name.trim() ? name.trim() : null
+}
+
+export function setUserName(name: string | null | undefined): void {
+  if (!name || !name.trim()) {
+    sessionStorage.removeItem(NAME_KEY)
+    return
+  }
+  sessionStorage.setItem(NAME_KEY, name.trim())
 }
 
 /** Stable cart line key so size variants do not collide. */
@@ -116,6 +132,7 @@ export function clearCheckoutSession(): void {
 
 export function clearFullSession(): void {
   sessionStorage.removeItem(EMAIL_KEY)
+  sessionStorage.removeItem(NAME_KEY)
   sessionStorage.removeItem(CART_KEY)
   sessionStorage.removeItem(SHIPPING_KEY)
   sessionStorage.removeItem(ORDER_KEY)

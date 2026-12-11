@@ -16,8 +16,10 @@ import {
   cartStarTotal,
   getCachedStarBalance,
   getCart,
+  getUserName,
   setCachedStarBalance,
   setCart,
+  setUserName,
 } from '@/lib/session'
 import { useRequireEmail } from '@/lib/use-require-email'
 import { fetchActiveUserByEmail } from '@/lib/users'
@@ -29,6 +31,7 @@ export default function ProductsPage() {
   const [products, setProducts] = useState<NsrProduct[]>([])
   const [cart, setCartState] = useState<CartLine[]>([])
   const [balance, setBalance] = useState(0)
+  const [displayName, setDisplayName] = useState<string | null>(null)
   const [category, setCategory] = useState('all')
   /** Exact star cost filter; 'all' shows every cost. */
   const [starFilter, setStarFilter] = useState('all')
@@ -43,6 +46,7 @@ export default function ProductsPage() {
   useEffect(() => {
     if (!ready || !email) return
     setCartState(getCart())
+    setDisplayName(getUserName())
     const cached = getCachedStarBalance()
     if (cached != null) setBalance(cached)
 
@@ -56,6 +60,10 @@ export default function ProductsPage() {
         if (user) {
           setBalance(user.star_balance)
           setCachedStarBalance(user.star_balance)
+          if (user.name) {
+            setDisplayName(user.name)
+            setUserName(user.name)
+          }
         }
       } catch (err) {
         console.error(err)
@@ -151,11 +159,10 @@ export default function ProductsPage() {
           <div className="justify-self-start">
             <NorthstarLogo size={44} showWordmark />
           </div>
-          <h1 className="justify-self-center font-display text-xl font-bold text-white sm:text-2xl">
-            Catalog
+          <h1 className="justify-self-center text-center font-display text-lg font-bold text-white sm:text-2xl">
+            {displayName ? `Welcome, ${displayName}` : 'Welcome'}
           </h1>
           <div className="flex items-center justify-end gap-3 text-sm text-slate-200">
-            <span className="hidden sm:inline">{email}</span>
             <span className="rounded-full bg-[#D97E41]/20 px-3 py-1 font-semibold text-[#D97E41]">
               {remaining} left
             </span>
