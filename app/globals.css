@@ -1,0 +1,55 @@
+/* Northstar Recycling — slate + burnt orange on dark surfaces. */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Source+Sans+3:wght@400;600&display=swap');
+@import "tailwindcss";
+
+:root {
+  --background: #0c1118;
+  --foreground: #f4f6f8;
+  --nsr-slate: #4a5d79;
+  --nsr-slate-deep: #2f3d52;
+  --nsr-orange: #d97e41;
+  --nsr-orange-hover: #c46d34;
+  --nsr-surface: #141b24;
+  --nsr-card: #ffffff;
+  --font-display: 'Outfit', 'Segoe UI', sans-serif;
+  --font-body: 'Source Sans 3', 'Segoe UI', sans-serif;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-nsr-slate: var(--nsr-slate);
+  --color-nsr-orange: var(--nsr-orange);
+  --font-sans: var(--font-body);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+}
+
+/* Form controls on white cards stay readable (body text is light). */
+input, select, textarea, button {
+  color: #111827;
+}
+
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
+input::placeholder {
+  color: #9ca3af !important;
+}
+
+@media (max-width: 640px) {
+  button {
+    min-height: 44px;
+  }
+}
