@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { fetchStoreOpen } from '@/lib/store-settings'
 import { supabase } from '@/lib/supabase'
 import { normalizeEmail, toNsrUser } from '@/lib/users'
 
@@ -13,6 +14,15 @@ export async function POST(request: NextRequest) {
     const email = normalizeEmail(String(body.email || ''))
     if (!email || !email.includes('@')) {
       return NextResponse.json({ error: 'Enter a valid email.' }, { status: 400 })
+    }
+
+    // Admin can close the store; shoppers cannot log in until reopened.
+    const storeOpen = await fetchStoreOpen()
+    if (!storeOpen) {
+      return NextResponse.json(
+        { error: 'The store is currently closed. Please check back later.' },
+        { status: 403 }
+      )
     }
 
     const { data, error } = await supabase

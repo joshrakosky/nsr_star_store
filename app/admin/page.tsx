@@ -34,6 +34,9 @@ export default function AdminPage() {
   const [editName, setEditName] = useState('')
   const [editStars, setEditStars] = useState('10')
   const [editNote, setEditNote] = useState('')
+  /** Shopper login gate — Open allows roster logins; Closed blocks them. */
+  const [storeOpen, setStoreOpen] = useState(true)
+  const [storeToggleBusy, setStoreToggleBusy] = useState(false)
 
   useEffect(() => {
     if (!isAdminSession()) {
@@ -47,7 +50,7 @@ export default function AdminPage() {
     setBusy(true)
     setMessage('')
     try {
-      const [orderRows, itemRows, userRows] = await Promise.all([
+      const [orderRows, itemRows, userRows, storeRes] = await Promise.all([
         fetchAllRows<Order>((from, to) =>
           supabase.from('nsr_orders').select('*').order('created_at', { ascending: false }).range(from, to)
         ),
@@ -57,10 +60,14 @@ export default function AdminPage() {
         fetchAllRows<Record<string, unknown>>((from, to) =>
           supabase.from('nsr_users').select('*').order('email').range(from, to)
         ),
+        fetch('/api/admin/store').then((r) => r.json()),
       ])
       setOrders(orderRows)
       setItems(itemRows)
       setUsers(userRows.map(toNsrUser))
+      if (typeof storeRes.store_open === 'boolean') {
+        setStoreOpen(storeRes.store_open)
+      }
     } catch (err) {
       console.error(err)
       setMessage('Failed to load admin data.')
@@ -68,6 +75,31 @@ export default function AdminPage() {
       setBusy(false)
     }
   }, [])
+
+  async function toggleStoreOpen() {
+    const next = !storeOpen
+    setStoreToggleBusy(true)
+    setMessage('')
+    try {
+      const res = await fetch('/api/admin/store', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ store_open: next }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setMessage(data.error || 'Could not update store status.')
+        return
+      }
+      setStoreOpen(!!data.store_open)
+      setMessage(data.store_open ? 'Store is Open — shoppers can log in.' : 'Store is Closed — shopper logins blocked.')
+    } catch (err) {
+      console.error(err)
+      setMessage('Could not update store status.')
+    } finally {
+      setStoreToggleBusy(false)
+    }
+  }
 
   useEffect(() => {
     if (authed) load()
@@ -198,7 +230,30 @@ export default function AdminPage() {
       <header className="border-b border-[#A5BDD1]/40 bg-white px-4 py-3">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <NorthstarLogo size={40} showWordmark />
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Open = shoppers can log in; Closed blocks /api/login (admin gate still works). */}
+            <button
+              type="button"
+              role="switch"
+              aria-checked={storeOpen}
+              disabled={storeToggleBusy}
+              onClick={toggleStoreOpen}
+              className="flex items-center gap-2 rounded-lg border border-[#A5BDD1] bg-white px-3 py-2 text-sm font-semibold text-[#435A7E] disabled:opacity-50"
+              title={storeOpen ? 'Store is open to shoppers' : 'Store is closed to shoppers'}
+            >
+              <span
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                  storeOpen ? 'bg-[#D97437]' : 'bg-slate-300'
+                }`}
+              >
+                <span
+                  className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                    storeOpen ? 'translate-x-5' : 'translate-x-0.5'
+                  }`}
+                />
+              </span>
+              <span>{storeOpen ? 'Open' : 'Closed'}</span>
+            </button>
             <button
               type="button"
               onClick={() => setTab('orders')}
