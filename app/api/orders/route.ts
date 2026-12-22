@@ -203,7 +203,8 @@ export async function POST(request: NextRequest) {
         shipping_phone: String(phone).trim(),
         shipping_email: normalizedEmail,
         address_type: normalizedType,
-        vat_eori: normalizedType === 'business' ? String(vatEori).trim() : null,
+        // USA home shipments only — business VAT/EORI is unused.
+        vat_eori: null,
         stars_spent: starsSpent,
         status: 'Pending',
       })
