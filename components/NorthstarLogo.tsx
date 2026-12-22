@@ -4,8 +4,8 @@ import Link from 'next/link'
 import { clearFullSession } from '@/lib/session'
 
 /**
- * Official Northstar Recycling horizontal logo (static image).
- * Color mark matches the public site; click returns to login.
+ * Official Northstar Recycling horizontal logo (sunrise RGB).
+ * Click returns to login and clears the shopper session.
  */
 export default function NorthstarLogo({
   size = 48,
@@ -26,7 +26,7 @@ export default function NorthstarLogo({
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/images/nsr-logo-color.png"
+        src="/images/nsr-logo-sunrise.png"
         alt="Northstar Recycling"
         height={size}
         className="h-auto w-auto object-contain"

@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import CatalogImage from '@/components/CatalogImage'
 import NorthstarLogo from '@/components/NorthstarLogo'
+import StarBalanceBadge from '@/components/StarBalanceBadge'
+import { PRODUCT_LOGO_OPTIONS } from '@/lib/logos'
 import {
   categoriesInCatalog,
   fetchActiveProducts,
@@ -40,6 +42,7 @@ export default function ProductsPage() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [modalProduct, setModalProduct] = useState<NsrProduct | null>(null)
   const [pickSize, setPickSize] = useState('')
+  const [pickLogo, setPickLogo] = useState<string>(PRODUCT_LOGO_OPTIONS[0])
   const [pickQty, setPickQty] = useState(1)
   const [loadError, setLoadError] = useState('')
 
@@ -102,18 +105,21 @@ export default function ProductsPage() {
   function openProduct(p: NsrProduct) {
     setModalProduct(p)
     setPickSize(p.available_sizes?.[0] || '')
+    setPickLogo(PRODUCT_LOGO_OPTIONS[0])
     setPickQty(1)
   }
 
   function addToCart() {
     if (!modalProduct) return
     if (productRequiresSize(modalProduct) && !pickSize) return
+    if (!pickLogo) return
     const line: CartLine = {
       productId: modalProduct.id,
       name: modalProduct.name,
       sku: modalProduct.sku,
       imageUrl: modalProduct.image_url || '',
       size: productRequiresSize(modalProduct) ? pickSize : undefined,
+      logo: pickLogo,
       unitStars: modalProduct.star_cost,
       qty: pickQty,
     }
@@ -155,17 +161,16 @@ export default function ProductsPage() {
   return (
     <main className="min-h-screen" style={{ background: '#F4F7FA' }}>
       <header className="sticky top-0 z-20 border-b border-[#A5BDD1]/40 bg-white/95 backdrop-blur">
-        <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-3">
+        {/* Phone/small tablet: logo + stars/cart only — Welcome name crowds the sticky header. */}
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 md:grid md:grid-cols-[1fr_auto_1fr]">
           <div className="justify-self-start">
             <NorthstarLogo size={44} showWordmark />
           </div>
-          <h1 className="justify-self-center text-center font-display text-lg font-bold text-[#435A7E] sm:text-2xl">
+          <h1 className="hidden justify-self-center text-center font-display text-lg font-bold text-[#435A7E] md:block md:text-2xl">
             {displayName ? `Welcome, ${displayName}` : 'Welcome'}
           </h1>
-          <div className="flex items-center justify-end gap-3 text-sm text-[#435A7E]">
-            <span className="rounded-full bg-[#D97437]/15 px-3 py-1 font-semibold text-[#D97437]">
-              {remaining} left
-            </span>
+          <div className="flex items-center justify-end gap-3 text-sm text-[#435A7E] md:justify-self-end">
+            <StarBalanceBadge count={remaining} />
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
@@ -287,6 +292,21 @@ export default function ProductsPage() {
               </label>
             )}
             <label className="mt-3 block text-sm font-semibold text-slate-700">
+              Logo
+              <select
+                value={pickLogo}
+                onChange={(e) => setPickLogo(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+                aria-label="Logo"
+              >
+                {PRODUCT_LOGO_OPTIONS.map((logo) => (
+                  <option key={logo} value={logo}>
+                    {logo}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="mt-3 block text-sm font-semibold text-slate-700">
               Qty
               <input
                 type="number"
@@ -342,6 +362,7 @@ export default function ProductsPage() {
                     <div className="font-semibold text-slate-900">{line.name}</div>
                     <div className="text-sm text-slate-500">
                       {line.size ? `Size ${line.size} · ` : ''}
+                      {line.logo ? `Logo ${line.logo} · ` : ''}
                       {formatStars(line.unitStars)} each
                     </div>
                     <div className="mt-2 flex items-center gap-2">

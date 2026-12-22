@@ -15,6 +15,8 @@ import type { NsrUser, Order, OrderItem, OrderStatus } from '@/types'
 type Tab = 'orders' | 'users'
 
 const STATUSES: OrderStatus[] = ['Pending', 'Fulfillment', 'Delivered', 'Cancelled']
+/** Roster can grow past 300; keep the Users table to one screen. */
+const USER_PAGE_SIZE = 25
 
 export default function AdminPage() {
   const router = useRouter()
@@ -25,6 +27,9 @@ export default function AdminPage() {
   const [users, setUsers] = useState<NsrUser[]>([])
   const [statusFilter, setStatusFilter] = useState<string>('all')
   const [search, setSearch] = useState('')
+  /** Users tab search (email or name); separate from order search. */
+  const [userSearch, setUserSearch] = useState('')
+  const [userPage, setUserPage] = useState(1)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [viewOrder, setViewOrder] = useState<Order | null>(null)
@@ -37,6 +42,9 @@ export default function AdminPage() {
   /** Shopper login gate — Open allows roster logins; Closed blocks them. */
   const [storeOpen, setStoreOpen] = useState(true)
   const [storeToggleBusy, setStoreToggleBusy] = useState(false)
+  const [bulkAmount, setBulkAmount] = useState('5')
+  const [bulkNote, setBulkNote] = useState('')
+  const [bulkConfirmOpen, setBulkConfirmOpen] = useState(false)
 
   useEffect(() => {
     if (!isAdminSession()) {
@@ -128,6 +136,28 @@ export default function AdminPage() {
     })
   }, [orders, statusFilter, search])
 
+  const filteredUsers = useMemo(() => {
+    const q = userSearch.trim().toLowerCase()
+    if (!q) return users
+    return users.filter(
+      (u) => u.email.toLowerCase().includes(q) || (u.name || '').toLowerCase().includes(q)
+    )
+  }, [users, userSearch])
+
+  const userPageCount = Math.max(1, Math.ceil(filteredUsers.length / USER_PAGE_SIZE))
+  const safeUserPage = Math.min(userPage, userPageCount)
+  const pagedUsers = filteredUsers.slice(
+    (safeUserPage - 1) * USER_PAGE_SIZE,
+    safeUserPage * USER_PAGE_SIZE
+  )
+  const userRangeStart = filteredUsers.length === 0 ? 0 : (safeUserPage - 1) * USER_PAGE_SIZE + 1
+  const userRangeEnd = Math.min(safeUserPage * USER_PAGE_SIZE, filteredUsers.length)
+
+  // Keep the current page valid after search or roster changes.
+  useEffect(() => {
+    if (userPage !== safeUserPage) setUserPage(safeUserPage)
+  }, [userPage, safeUserPage])
+
   async function setStatus(orderId: string, status: OrderStatus) {
     setBusy(true)
     try {
@@ -192,6 +222,42 @@ export default function AdminPage() {
     try {
       await fetch(`/api/admin/users?id=${id}`, { method: 'DELETE' })
       await load()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const activeUserCount = users.filter((u) => u.active).length
+  const bulkStars = Math.floor(Number(bulkAmount) || 0)
+
+  function requestBulkAdd() {
+    if (bulkStars < 1) {
+      setMessage('Enter a whole number of stars to add (1 or more).')
+      return
+    }
+    setBulkConfirmOpen(true)
+  }
+
+  async function confirmBulkAdd() {
+    setBusy(true)
+    setMessage('')
+    try {
+      const res = await fetch('/api/admin/users/bulk-stars', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: bulkStars,
+          note: bulkNote || `Bulk add ${bulkStars} stars`,
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setMessage(data.error || 'Bulk add failed')
+        return
+      }
+      setBulkConfirmOpen(false)
+      await load()
+      setMessage(`Added ${data.amount} stars to ${data.users_updated} active users.`)
     } finally {
       setBusy(false)
     }
@@ -381,6 +447,7 @@ export default function AdminPage() {
 
         {tab === 'users' && (
           <div className="grid gap-6 lg:grid-cols-2">
+            <div className="space-y-6">
             <div className="rounded-xl bg-white p-5 shadow">
               <h2 className="font-display text-lg font-bold text-slate-900">Add / update user</h2>
               <p className="mb-3 text-sm text-slate-500">
@@ -425,47 +492,156 @@ export default function AdminPage() {
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-xl bg-white shadow">
-              <table className="min-w-full text-left text-sm text-slate-800">
-                <thead className="bg-slate-100 text-xs uppercase text-slate-500">
-                  <tr>
-                    <th className="px-3 py-2">Email</th>
-                    <th className="px-3 py-2">Stars</th>
-                    <th className="px-3 py-2">Active</th>
-                    <th className="px-3 py-2" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {users.map((u) => (
-                    <tr key={u.id} className="border-t border-slate-100">
-                      <td className="px-3 py-2">
-                        {u.email}
-                        {u.name && <div className="text-xs text-slate-500">{u.name}</div>}
-                      </td>
-                      <td className="px-3 py-2 font-semibold">{u.star_balance}</td>
-                      <td className="px-3 py-2">{u.active ? 'Y' : 'N'}</td>
-                      <td className="px-3 py-2 space-x-2 whitespace-nowrap">
-                        <button type="button" className="text-[#435A7E] underline" onClick={() => fillUser(u)}>
-                          Edit
-                        </button>
-                        {u.active && (
-                          <button
-                            type="button"
-                            className="text-red-600 underline"
-                            onClick={() => deactivateUser(u.id)}
-                          >
-                            Off
-                          </button>
-                        )}
-                      </td>
+            <div className="rounded-xl bg-white p-5 shadow">
+              <h2 className="font-display text-lg font-bold text-slate-900">Add stars to all users</h2>
+              <p className="mb-3 text-sm text-slate-500">
+                Adds the same star count to every active roster user. You will confirm before it runs.
+              </p>
+              <div className="space-y-2">
+                <input
+                  type="number"
+                  min={1}
+                  placeholder="Stars to add"
+                  value={bulkAmount}
+                  onChange={(e) => setBulkAmount(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                />
+                <input
+                  placeholder="Note (optional)"
+                  value={bulkNote}
+                  onChange={(e) => setBulkNote(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                />
+                <button
+                  type="button"
+                  onClick={requestBulkAdd}
+                  disabled={bulkStars < 1 || activeUserCount === 0}
+                  className="w-full rounded-lg py-3 font-semibold text-white disabled:opacity-40"
+                  style={{ background: '#435A7E', color: '#ffffff' }}
+                >
+                  Add to all active users
+                </button>
+              </div>
+            </div>
+            </div>
+
+            <div className="overflow-hidden rounded-xl bg-white shadow">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 p-3">
+                <input
+                  value={userSearch}
+                  onChange={(e) => {
+                    setUserSearch(e.target.value)
+                    setUserPage(1)
+                  }}
+                  placeholder="Search users…"
+                  aria-label="Search users"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm sm:max-w-xs"
+                />
+                <p className="text-xs text-slate-500">
+                  {filteredUsers.length === 0
+                    ? 'No matching users'
+                    : `Showing ${userRangeStart}–${userRangeEnd} of ${filteredUsers.length}`}
+                </p>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="min-w-full text-left text-sm text-slate-800">
+                  <thead className="bg-slate-100 text-xs uppercase text-slate-500">
+                    <tr>
+                      <th className="px-3 py-2">Email</th>
+                      <th className="px-3 py-2">Stars</th>
+                      <th className="px-3 py-2">Active</th>
+                      <th className="px-3 py-2" />
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {pagedUsers.map((u) => (
+                      <tr key={u.id} className="border-t border-slate-100">
+                        <td className="px-3 py-2">
+                          {u.email}
+                          {u.name && <div className="text-xs text-slate-500">{u.name}</div>}
+                        </td>
+                        <td className="px-3 py-2 font-semibold">{u.star_balance}</td>
+                        <td className="px-3 py-2">{u.active ? 'Y' : 'N'}</td>
+                        <td className="px-3 py-2 space-x-2 whitespace-nowrap">
+                          <button type="button" className="text-[#435A7E] underline" onClick={() => fillUser(u)}>
+                            Edit
+                          </button>
+                          {u.active && (
+                            <button
+                              type="button"
+                              className="text-red-600 underline"
+                              onClick={() => deactivateUser(u.id)}
+                            >
+                              Off
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {filteredUsers.length === 0 && (
+                  <p className="p-6 text-center text-slate-500">No users match that search.</p>
+                )}
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-slate-100 px-3 py-2">
+                <button
+                  type="button"
+                  disabled={safeUserPage <= 1}
+                  onClick={() => setUserPage((p) => Math.max(1, p - 1))}
+                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 disabled:opacity-40"
+                >
+                  Previous
+                </button>
+                <span className="text-xs text-slate-500">
+                  Page {safeUserPage} of {userPageCount}
+                </span>
+                <button
+                  type="button"
+                  disabled={safeUserPage >= userPageCount}
+                  onClick={() => setUserPage((p) => Math.min(userPageCount, p + 1))}
+                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 disabled:opacity-40"
+                >
+                  Next
+                </button>
+              </div>
             </div>
           </div>
         )}
       </div>
+
+      {bulkConfirmOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
+            <h3 className="font-display text-lg font-bold text-slate-900">Confirm bulk star add</h3>
+            <p className="mt-2 text-sm text-slate-600">
+              Add <strong>{bulkStars}</strong> stars to <strong>{activeUserCount}</strong> active users
+              ({bulkStars * activeUserCount} stars total)?
+            </p>
+            {bulkNote.trim() && (
+              <p className="mt-2 text-sm text-slate-500">Note: {bulkNote.trim()}</p>
+            )}
+            <div className="mt-5 flex gap-2">
+              <button
+                type="button"
+                className="flex-1 rounded-lg border border-slate-300 py-2 font-semibold text-slate-700"
+                onClick={() => setBulkConfirmOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="flex-1 rounded-lg py-2 font-semibold text-white"
+                style={{ background: '#D97437', color: '#ffffff' }}
+                onClick={confirmBulkAdd}
+                disabled={busy}
+              >
+                Confirm add
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {viewOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -481,7 +657,8 @@ export default function AdminPage() {
                 <li key={item.id} className="flex justify-between border-b border-slate-100 pb-2">
                   <span>
                     {item.product_name}
-                    {item.size ? ` (${item.size})` : ''} × {item.quantity}
+                    {item.size ? ` (${item.size})` : ''}
+                    {item.logo ? ` · ${item.logo}` : ''} × {item.quantity}
                   </span>
                   <span>{item.line_stars}★</span>
                 </li>

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { isProductLogo } from '@/lib/logos'
 import { productRequiresSize, toNsrProduct } from '@/lib/products'
-import { DEFAULT_SHIPPING_COUNTRY, stateRequiredForCountry } from '@/lib/shipping'
+import { DEFAULT_SHIPPING_COUNTRY } from '@/lib/shipping'
 import { supabase } from '@/lib/supabase'
 import { normalizeEmail, toNsrUser } from '@/lib/users'
 
@@ -16,6 +17,7 @@ interface IncomingItem {
   productId?: string
   sku?: string
   size?: string
+  logo?: string
   quantity?: number
 }
 
@@ -57,9 +59,6 @@ export async function POST(request: NextRequest) {
       city,
       state,
       zip,
-      country,
-      addressType,
-      vatEori,
       items,
     } = body as {
       email?: string
@@ -71,9 +70,6 @@ export async function POST(request: NextRequest) {
       city?: string
       state?: string
       zip?: string
-      country?: string
-      addressType?: string
-      vatEori?: string
       items?: IncomingItem[]
     }
 
@@ -84,18 +80,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Missing shipping address fields' }, { status: 400 })
     }
 
-    const shipCountry = String(country || DEFAULT_SHIPPING_COUNTRY).trim() || DEFAULT_SHIPPING_COUNTRY
-    if (stateRequiredForCountry(shipCountry) && !state?.trim()) {
-      return NextResponse.json({ error: 'State is required for this country' }, { status: 400 })
+    // Storefront is USA-only; keep country/address_type defaults for existing schema.
+    const shipCountry = DEFAULT_SHIPPING_COUNTRY
+    if (!state?.trim()) {
+      return NextResponse.json({ error: 'State is required' }, { status: 400 })
     }
-
-    const normalizedType = addressType === 'business' ? 'business' : addressType === 'home' ? 'home' : null
-    if (!normalizedType) {
-      return NextResponse.json({ error: 'Address type must be home or business' }, { status: 400 })
-    }
-    if (normalizedType === 'business' && !String(vatEori || '').trim()) {
-      return NextResponse.json({ error: 'VAT/EORI is required for business addresses' }, { status: 400 })
-    }
+    const normalizedType = 'home' as const
 
     const normalizedEmail = normalizeEmail(email)
 
@@ -118,6 +108,7 @@ export async function POST(request: NextRequest) {
       product_name: string
       sku: string
       size: string | null
+      logo: string
       unit_stars: number
       quantity: number
       line_stars: number
@@ -156,6 +147,9 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ error: 'Invalid size' }, { status: 400 })
         }
       }
+      if (!isProductLogo(item.logo)) {
+        return NextResponse.json({ error: 'Invalid logo selection' }, { status: 400 })
+      }
 
       const unitStars = product.star_cost
       const lineStars = unitStars * qty
@@ -168,6 +162,7 @@ export async function POST(request: NextRequest) {
         product_name: product.name,
         sku,
         size: productRequiresSize(product) ? String(item.size) : null,
+        logo: String(item.logo),
         unit_stars: unitStars,
         quantity: qty,
         line_stars: lineStars,

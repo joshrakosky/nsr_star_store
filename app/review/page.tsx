@@ -60,6 +60,7 @@ export default function ReviewPage() {
             productId: line.productId,
             sku: line.sku,
             size: line.size,
+            logo: line.logo,
             quantity: line.qty,
           })),
         }),
@@ -98,10 +99,11 @@ export default function ReviewPage() {
           <h2 className="mb-2 font-semibold text-slate-800">Items</h2>
           <ul className="mb-4 space-y-2">
             {cart.map((line) => (
-              <li key={`${line.productId}-${line.size}`} className="flex justify-between text-sm text-slate-700">
+              <li key={`${line.productId}-${line.size}-${line.logo}`} className="flex justify-between text-sm text-slate-700">
                 <span>
                   {line.name}
-                  {line.size ? ` (${line.size})` : ''} × {line.qty}
+                  {line.size ? ` (${line.size})` : ''}
+                  {line.logo ? ` · ${line.logo}` : ''} × {line.qty}
                 </span>
                 <span className="font-semibold text-[#D97437]">
                   {formatStars(line.unitStars * line.qty)}
@@ -123,7 +125,7 @@ export default function ReviewPage() {
             <br />
             {shipping.city}, {shipping.state} {shipping.zip}
             <br />
-            {shipping.country} · {shipping.phone}
+            USA · {shipping.phone}
           </p>
 
           {error && <p className="mb-3 text-sm text-red-600">{error}</p>}

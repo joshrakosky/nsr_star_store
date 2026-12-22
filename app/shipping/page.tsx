@@ -3,16 +3,10 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import NorthstarLogo from '@/components/NorthstarLogo'
-import {
-  DEFAULT_SHIPPING_COUNTRY,
-  SHIPPING_COUNTRIES,
-  postalLabelForCountry,
-  stateLabelForCountry,
-  stateRequiredForCountry,
-} from '@/lib/shipping'
+import { DEFAULT_SHIPPING_COUNTRY } from '@/lib/shipping'
 import { getCart, getShipping, getUserEmail, setShipping } from '@/lib/session'
 import { useRequireEmail } from '@/lib/use-require-email'
-import type { AddressType, ShippingInfo } from '@/types'
+import type { ShippingInfo } from '@/types'
 
 export default function ShippingPage() {
   const router = useRouter()
@@ -39,10 +33,17 @@ export default function ShippingPage() {
       return
     }
     const existing = getShipping()
-    if (existing) setForm(existing)
-    else {
+    if (existing) {
+      // All shipments are USA residential-style fields; keep DB defaults.
+      setForm({
+        ...existing,
+        country: DEFAULT_SHIPPING_COUNTRY,
+        addressType: 'home',
+        vatEori: '',
+      })
+    } else {
       const sessionEmail = getUserEmail() || email || ''
-      setForm((f) => ({ ...f, email: sessionEmail }))
+      setForm((f) => ({ ...f, email: sessionEmail, country: DEFAULT_SHIPPING_COUNTRY, addressType: 'home' }))
     }
   }, [ready, email, router])
 
@@ -52,15 +53,16 @@ export default function ShippingPage() {
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
-    if (stateRequiredForCountry(form.country) && !form.state.trim()) {
-      alert('State / province is required.')
+    if (!form.state.trim()) {
+      alert('State is required.')
       return
     }
-    if (form.addressType === 'business' && !form.vatEori.trim()) {
-      alert('VAT/EORI is required for business addresses.')
-      return
-    }
-    setShipping(form)
+    setShipping({
+      ...form,
+      country: DEFAULT_SHIPPING_COUNTRY,
+      addressType: 'home',
+      vatEori: '',
+    })
     router.push('/review')
   }
 
@@ -130,55 +132,20 @@ export default function ShippingPage() {
                 className="rounded-lg border border-slate-300 px-3 py-2"
               />
               <input
-                required={stateRequiredForCountry(form.country)}
-                placeholder={stateLabelForCountry(form.country)}
+                required
+                placeholder="State"
                 value={form.state}
                 onChange={(e) => update('state', e.target.value)}
                 className="rounded-lg border border-slate-300 px-3 py-2"
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <input
-                required
-                placeholder={postalLabelForCountry(form.country)}
-                value={form.zip}
-                onChange={(e) => update('zip', e.target.value)}
-                className="rounded-lg border border-slate-300 px-3 py-2"
-              />
-              <select
-                value={form.country}
-                onChange={(e) => update('country', e.target.value)}
-                className="rounded-lg border border-slate-300 px-3 py-2"
-              >
-                {SHIPPING_COUNTRIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex gap-4 text-sm text-slate-800">
-              {(['home', 'business'] as AddressType[]).map((t) => (
-                <label key={t} className="flex items-center gap-2">
-                  <input
-                    type="radio"
-                    name="addressType"
-                    checked={form.addressType === t}
-                    onChange={() => update('addressType', t)}
-                  />
-                  {t === 'home' ? 'Home' : 'Business'}
-                </label>
-              ))}
-            </div>
-            {form.addressType === 'business' && (
-              <input
-                required
-                placeholder="VAT / EORI"
-                value={form.vatEori}
-                onChange={(e) => update('vatEori', e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2"
-              />
-            )}
+            <input
+              required
+              placeholder="ZIP"
+              value={form.zip}
+              onChange={(e) => update('zip', e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2"
+            />
             <div className="flex gap-2 pt-2">
               <button
                 type="button"
@@ -190,7 +157,7 @@ export default function ShippingPage() {
               <button
                 type="submit"
                 className="flex-1 rounded-lg py-3 font-semibold text-white"
-                style={{ background: '#D97437' }}
+                style={{ background: '#D97437', color: '#ffffff' }}
               >
                 Review order
               </button>

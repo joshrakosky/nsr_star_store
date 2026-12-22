@@ -37,8 +37,8 @@ export function setUserName(name: string | null | undefined): void {
 }
 
 /** Stable cart line key so size variants do not collide. */
-export function cartLineKey(line: Pick<CartLine, 'productId' | 'size'>): string {
-  return [line.productId, line.size || ''].join('|')
+export function cartLineKey(line: Pick<CartLine, 'productId' | 'size' | 'logo'>): string {
+  return [line.productId, line.size || '', line.logo || ''].join('|')
 }
 
 export function getCart(): CartLine[] {
@@ -57,7 +57,9 @@ export function getCart(): CartLine[] {
         typeof (row as CartLine).name === 'string' &&
         typeof (row as CartLine).unitStars === 'number' &&
         typeof (row as CartLine).qty === 'number' &&
-        (row as CartLine).qty > 0
+        (row as CartLine).qty > 0 &&
+        typeof (row as CartLine).logo === 'string' &&
+        Boolean((row as CartLine).logo)
       )
     })
   } catch {

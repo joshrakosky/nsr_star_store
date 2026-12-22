@@ -7,6 +7,8 @@ export interface CartLine {
   sku: string
   imageUrl: string
   size?: string
+  /** Logo imprint choice for this line. */
+  logo: string
   /** Star cost per unit (what the shopper sees). */
   unitStars: number
   qty: number
@@ -95,6 +97,7 @@ export interface OrderItem {
   product_name: string
   sku: string
   size?: string | null
+  logo?: string | null
   unit_stars: number
   quantity: number
   line_stars: number
