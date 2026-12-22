@@ -64,31 +64,28 @@ export function buildOrderDetailRows(
   return rows
 }
 
+/** Product sales / usage totals. Quantity only — no price columns. */
 export function buildProductCountRows(
   items: OrderItem[]
 ): Record<string, string | number>[] {
-  const map = new Map<string, { sku: string; name: string; qty: number; stars: number; cost: number }>()
+  const map = new Map<string, { sku: string; name: string; size: string; qty: number }>()
   for (const item of items) {
     const key = `${item.sku}|${item.size || ''}`
     const prev = map.get(key) || {
       sku: item.sku,
       name: item.product_name,
+      size: item.size || '',
       qty: 0,
-      stars: 0,
-      cost: 0,
     }
     prev.qty += item.quantity
-    prev.stars += item.line_stars
-    prev.cost += Number(item.line_cost) || 0
     map.set(key, prev)
   }
   return Array.from(map.values())
-    .sort((a, b) => a.sku.localeCompare(b.sku))
+    .sort((a, b) => a.sku.localeCompare(b.sku) || a.size.localeCompare(b.size))
     .map((r) => ({
       SKU: r.sku,
       Product: r.name,
+      Size: r.size,
       Quantity: r.qty,
-      'Total Stars': r.stars,
-      'Total Cost': Math.round(r.cost * 100) / 100,
     }))
 }

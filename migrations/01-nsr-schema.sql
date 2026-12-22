@@ -44,6 +44,8 @@ CREATE TABLE IF NOT EXISTS nsr_users (
   email TEXT UNIQUE NOT NULL,
   name TEXT,
   star_balance INTEGER NOT NULL DEFAULT 0 CHECK (star_balance >= 0),
+  -- Placeholder permissions until SSO role rules are finalized.
+  role TEXT NOT NULL DEFAULT 'employee' CHECK (role IN ('employee', 'manager', 'admin')),
   active BOOLEAN DEFAULT TRUE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()

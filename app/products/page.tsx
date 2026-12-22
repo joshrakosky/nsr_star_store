@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { FormEvent, useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import CatalogImage from '@/components/CatalogImage'
 import NorthstarLogo from '@/components/NorthstarLogo'
@@ -18,22 +19,33 @@ import {
   cartStarTotal,
   getCachedStarBalance,
   getCart,
+  getUserEmail,
   getUserName,
+  isAdminSession,
+  setAdminSession,
   setCachedStarBalance,
   setCart,
+  setUserEmail,
   setUserName,
+  setUserRole,
 } from '@/lib/session'
-import { useRequireEmail } from '@/lib/use-require-email'
-import { fetchActiveUserByEmail } from '@/lib/users'
+import { fetchActiveUserByEmail, normalizeEmail, roleCanAccessAdmin } from '@/lib/users'
 import type { CartLine, NsrProduct } from '@/types'
 
 export default function ProductsPage() {
   const router = useRouter()
-  const { email, ready } = useRequireEmail()
+  const [email, setEmail] = useState<string | null>(null)
+  const [ready, setReady] = useState(false)
   const [products, setProducts] = useState<NsrProduct[]>([])
   const [cart, setCartState] = useState<CartLine[]>([])
   const [balance, setBalance] = useState(0)
   const [displayName, setDisplayName] = useState<string | null>(null)
+  /** Admin gate or an elevated roster role shows the Admin link. */
+  const [canAdmin, setCanAdmin] = useState(false)
+  /** Admin gate has no wallet; shop as a roster email to place an order. */
+  const [shopAs, setShopAs] = useState('')
+  const [shopError, setShopError] = useState('')
+  const [shopBusy, setShopBusy] = useState(false)
   const [category, setCategory] = useState('all')
   /** Exact star cost filter; 'all' shows every cost. */
   const [starFilter, setStarFilter] = useState('all')
@@ -45,6 +57,53 @@ export default function ProductsPage() {
   const [pickLogo, setPickLogo] = useState<string>(PRODUCT_LOGO_OPTIONS[0])
   const [pickQty, setPickQty] = useState(1)
   const [loadError, setLoadError] = useState('')
+
+  useEffect(() => {
+    const stored = getUserEmail()
+    // Admin shortcut can open the store before a roster wallet is chosen.
+    if (!stored && !isAdminSession()) {
+      router.replace('/')
+      return
+    }
+    setEmail(stored)
+    setCanAdmin(isAdminSession())
+    setReady(true)
+  }, [router])
+
+  /** Use a roster wallet so the admin gate can add items and check out. */
+  async function startShopAs(e: FormEvent) {
+    e.preventDefault()
+    setShopError('')
+    const normalized = normalizeEmail(shopAs)
+    if (!normalized.includes('@')) {
+      setShopError('Enter a roster email.')
+      return
+    }
+    setShopBusy(true)
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: normalized }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setShopError(data.error || 'That email is not on the roster.')
+        return
+      }
+      setUserEmail(data.email)
+      setUserName(data.name)
+      setCachedStarBalance(Number(data.star_balance) || 0)
+      setUserRole(data.role)
+      setAdminSession(true)
+      setEmail(data.email)
+    } catch (err) {
+      console.error(err)
+      setShopError('Could not open that roster wallet.')
+    } finally {
+      setShopBusy(false)
+    }
+  }
 
   useEffect(() => {
     if (!ready || !email) return
@@ -63,6 +122,11 @@ export default function ProductsPage() {
         if (user) {
           setBalance(user.star_balance)
           setCachedStarBalance(user.star_balance)
+          setUserRole(user.role)
+          const elevated = roleCanAccessAdmin(user.role)
+          // Keep the admin-gate session while shopping as a roster user.
+          setCanAdmin(elevated || isAdminSession())
+          if (elevated) setAdminSession(true)
           if (user.name) {
             setDisplayName(user.name)
             setUserName(user.name)
@@ -158,6 +222,48 @@ export default function ProductsPage() {
     )
   }
 
+  if (!email) {
+    return (
+      <main className="flex min-h-screen items-center justify-center px-4" style={{ background: '#F4F7FA' }}>
+        <form onSubmit={startShopAs} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+          <h1 className="font-display text-xl font-bold text-slate-900">Shop as a roster user</h1>
+          <p className="mt-2 text-sm text-slate-500">
+            The admin login has no star wallet. Enter a roster email to place an order.
+          </p>
+          <input
+            value={shopAs}
+            onChange={(e) => setShopAs(e.target.value)}
+            placeholder="Roster email"
+            aria-label="Roster email"
+            className="mt-4 w-full rounded-lg border border-slate-300 px-3 py-2"
+          />
+          {shopError && (
+            <p className="mt-2 text-sm text-red-600" role="alert">
+              {shopError}
+            </p>
+          )}
+          <div className="mt-4 flex gap-2">
+            <button
+              type="button"
+              onClick={() => router.push('/admin')}
+              className="flex-1 rounded-lg border border-slate-300 py-2 font-semibold text-slate-700"
+            >
+              Back to admin
+            </button>
+            <button
+              type="submit"
+              disabled={shopBusy}
+              className="flex-1 rounded-lg py-2 font-semibold text-white disabled:opacity-40"
+              style={{ background: '#D97437', color: '#ffffff' }}
+            >
+              {shopBusy ? 'Checking…' : 'Open store'}
+            </button>
+          </div>
+        </form>
+      </main>
+    )
+  }
+
   return (
     <main className="min-h-screen" style={{ background: '#F4F7FA' }}>
       <header className="sticky top-0 z-20 border-b border-[#A5BDD1]/40 bg-white/95 backdrop-blur">
@@ -170,6 +276,11 @@ export default function ProductsPage() {
             {displayName ? `Welcome, ${displayName}` : 'Welcome'}
           </h1>
           <div className="flex items-center justify-end gap-3 text-sm text-[#435A7E] md:justify-self-end">
+            {canAdmin && (
+              <Link href="/admin" className="font-semibold underline">
+                Admin
+              </Link>
+            )}
             <StarBalanceBadge count={remaining} />
             <button
               type="button"

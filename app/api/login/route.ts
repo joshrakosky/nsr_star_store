@@ -37,6 +37,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Could not verify email.' }, { status: 500 })
     }
     if (!data) {
+      // Email form stays roster-gated. SSO first login uses ensureSsoRosterUser after identity is verified.
       return NextResponse.json(
         { error: 'That email is not on the Northstar roster. Ask an admin to add you.' },
         { status: 404 }
@@ -48,6 +49,7 @@ export async function POST(request: NextRequest) {
       email: user.email,
       name: user.name,
       star_balance: user.star_balance,
+      role: user.role,
     })
   } catch (err) {
     console.error('login error', err)

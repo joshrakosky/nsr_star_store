@@ -9,6 +9,7 @@ const CART_KEY = 'cart'
 const SHIPPING_KEY = 'shipping'
 const ORDER_KEY = 'orderNumber'
 const BALANCE_KEY = 'starBalance'
+const ROLE_KEY = 'userRole'
 const ADMIN_KEY = 'adminAuth'
 
 export function getUserEmail(): string | null {
@@ -116,6 +117,21 @@ export function setCachedStarBalance(balance: number): void {
   sessionStorage.setItem(BALANCE_KEY, String(balance))
 }
 
+/** Roster role from login / SSO. Admin and Manager may open admin; Employee may not. */
+export function getUserRole(): 'employee' | 'manager' | 'admin' | null {
+  if (typeof window === 'undefined') return null
+  const role = sessionStorage.getItem(ROLE_KEY)
+  return role === 'admin' || role === 'manager' || role === 'employee' ? role : null
+}
+
+export function setUserRole(role: string | null | undefined): void {
+  if (role === 'admin' || role === 'manager' || role === 'employee') {
+    sessionStorage.setItem(ROLE_KEY, role)
+    return
+  }
+  sessionStorage.removeItem(ROLE_KEY)
+}
+
 export function isAdminSession(): boolean {
   if (typeof window === 'undefined') return false
   return sessionStorage.getItem(ADMIN_KEY) === 'true'
@@ -139,5 +155,6 @@ export function clearFullSession(): void {
   sessionStorage.removeItem(SHIPPING_KEY)
   sessionStorage.removeItem(ORDER_KEY)
   sessionStorage.removeItem(BALANCE_KEY)
+  sessionStorage.removeItem(ROLE_KEY)
   sessionStorage.removeItem(ADMIN_KEY)
 }

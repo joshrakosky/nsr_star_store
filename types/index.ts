@@ -54,12 +54,16 @@ export interface NsrProduct {
   created_at?: string
 }
 
+/** Roster roles. Admin opens the admin panel; Employee and Manager shop. */
+export type NsrUserRole = 'employee' | 'manager' | 'admin'
+
 /** Row in nsr_users (email roster + star wallet). */
 export interface NsrUser {
   id: string
   email: string
   name: string | null
   star_balance: number
+  role: NsrUserRole
   active: boolean
   created_at: string
   updated_at?: string

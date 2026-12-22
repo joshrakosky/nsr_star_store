@@ -3,8 +3,8 @@
 import { FormEvent, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import NorthstarLogo from '@/components/NorthstarLogo'
-import { setAdminSession, setCachedStarBalance, setUserEmail, setUserName } from '@/lib/session'
-import { normalizeEmail } from '@/lib/users'
+import { setAdminSession, setCachedStarBalance, setUserEmail, setUserName, setUserRole } from '@/lib/session'
+import { normalizeEmail, roleCanAccessAdmin } from '@/lib/users'
 
 const ADMIN_GATE = 'admin'
 
@@ -43,7 +43,9 @@ export default function HomePage() {
       setUserEmail(data.email)
       setUserName(data.name)
       setCachedStarBalance(Number(data.star_balance) || 0)
-      setAdminSession(false)
+      setUserRole(data.role)
+      // Admin and Manager can open the admin panel; Employee stays a shopper.
+      setAdminSession(roleCanAccessAdmin(data.role))
       // Hard navigation so sessionStorage is definitely set before products gate runs.
       window.location.assign('/products')
     } catch (err) {

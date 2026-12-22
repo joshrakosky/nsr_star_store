@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabase } from '@/lib/supabase'
-import { normalizeEmail, toNsrUser } from '@/lib/users'
+import { isNsrUserRole, normalizeEmail, toNsrUser } from '@/lib/users'
 
 function msg(error: unknown): string {
   if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
@@ -21,6 +21,7 @@ export async function POST(request: NextRequest) {
         ? Math.max(0, Math.floor(Number(body.star_balance)))
         : null
     const note = body.note ? String(body.note) : null
+    const role = isNsrUserRole(body.role) ? body.role : null
 
     if (!email || !email.includes('@')) {
       return NextResponse.json({ error: 'Valid email required' }, { status: 400 })
@@ -41,6 +42,7 @@ export async function POST(request: NextRequest) {
           email,
           name,
           star_balance: initial,
+          role: role || 'employee',
           active,
         })
         .select()
@@ -65,6 +67,7 @@ export async function POST(request: NextRequest) {
       active,
       updated_at: new Date().toISOString(),
     }
+    if (role) updates.role = role
 
     let delta = 0
     if (starBalance != null && starBalance !== user.star_balance) {
